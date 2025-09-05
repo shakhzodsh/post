@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Post</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #posts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .post {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .post:hover {
+            transform: scale(1.02);
+        }
+
+        .post h2 {
+            font-size: 18px;
+            margin: 0 0 10px;
+            color: #111827;
+        }
+
+        .post p {
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .date {
+            font-size: 12px;
+            color: gray;
+            margin-top: 10px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Postlar</h1>
+    <div id="posts">Yuklanmoqda...</div>
+
+    <script>
+        async function getPosts() {
+            const postsContainer = document.getElementById("posts");
+            postsContainer.innerHTML = " Yuklanmoqda...";
+
+            try {
+                const res = await fetch("https://payload-api-2.onrender.com/api/posts");
+                const data = await res.json();
+
+                if (data.docs && data.docs.length > 0) {
+                    postsContainer.innerHTML = "";
+                    data.docs.forEach(post => {
+                        const div = document.createElement("div");
+                        div.className = "post";
+                        div.innerHTML = `
+              <h2>${post.title || "Sarlavha yo'q"}</h2>
+              <p>${post.content || "Matn yo'q"}</p>
+              <span class="date">${new Date(post.createdAt).toLocaleString()}</span>
+            `;
+                        postsContainer.appendChild(div);
+                    });
+                } else {
+                    postsContainer.innerHTML = "<p>Postlar topilmadi.</p>";
+                }
+            } catch (err) {
+                console.error(err);
+                postsContainer.innerHTML = "<p>Xatolik yuz berdi.</p>";
+            }
+        }
+
+        getPosts();
+    </script>
+</body>
+
+</html>
